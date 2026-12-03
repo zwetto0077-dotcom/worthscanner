@@ -36,6 +36,17 @@ jobs:
           fi
           echo "PROJECT_DIR=$(dirname "$BUILD_FILE")" >> "$GITHUB_ENV"
 
+      - name: Inspect project source
+        run: |
+          echo "=== ZIP FILES ==="
+          unzip -l worthscanner_ready_to_build.zip | head -100
+          mkdir -p inspect
+          unzip -q worthscanner_ready_to_build.zip -d inspect
+          echo "=== JAVA FILES ==="
+          find inspect -type f -name '*.java' -print
+          echo "=== WORTH-RELATED SOURCE LINES ==="
+          grep -RniE 'worth|material|replace\(' inspect --include='*.java' | head -180 || true
+
       - name: Build JAR
         run: |
           cd "$PROJECT_DIR"
